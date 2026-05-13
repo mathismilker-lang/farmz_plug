@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Farmz Plug</title>
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <style>
+        :root {
+            --bg-dark: #050505;
+            --neon-green: #39ff14;
+            --text-main: #ffffff;
+            --glass: rgba(255, 255, 255, 0.07);
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            font-family: 'Inter', sans-serif;
+            margin: 0; padding: 0;
+            background: radial-gradient(circle at center, #111 0%, #000 100%);
+        }
+
+        header {
+            padding: 25px;
+            text-align: center;
+            font-size: 1.8rem;
+            font-weight: 900;
+            color: var(--neon-green);
+            text-shadow: 0 0 15px rgba(57, 255, 20, 0.4);
+            border-bottom: 1px solid rgba(57, 255, 20, 0.2);
+            text-transform: uppercase;
+        }
+
+        .container { padding: 15px; }
+
+        .product-card {
+            background: var(--glass);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 24px;
+            margin-bottom: 25px;
+            overflow: hidden;
+            backdrop-filter: blur(12px);
+            border-left: 4px solid var(--neon-green);
+        }
+
+        video { width: 100%; display: block; border-bottom: 1px solid rgba(57, 255, 20, 0.1); }
+
+        .product-info { padding: 20px; }
+
+        .product-title { font-size: 1.4rem; font-weight: bold; margin-bottom: 10px; }
+
+        .price-tag { 
+            color: var(--neon-green); 
+            font-size: 1.4rem; 
+            font-weight: 800;
+            margin-bottom: 20px; 
+            display: block;
+        }
+
+        .qty-box {
+            background: rgba(0,0,0,0.5);
+            padding: 15px;
+            border-radius: 12px;
+            margin-bottom: 15px;
+            border: 1px solid rgba(255,255,255,0.05);
+        }
+
+        label { display: block; font-size: 0.8rem; color: #888; margin-bottom: 8px; text-transform: uppercase; }
+
+        select {
+            width: 100%;
+            padding: 12px;
+            background: #111;
+            border: 1px solid var(--neon-green);
+            color: white;
+            border-radius: 8px;
+            font-size: 1rem;
+            outline: none;
+        }
+
+        .order-btn {
+            width: 100%;
+            background: var(--neon-green);
+            color: black;
+            border: none; padding: 16px;
+            border-radius: 14px; font-weight: 800;
+            text-transform: uppercase; cursor: pointer;
+            box-shadow: 0 5px 15px rgba(57, 255, 20, 0.2);
+        }
+
+        /* Modal */
+        #order-form-overlay {
+            display: none; position: fixed; top:0; left:0; width:100%; height:100%;
+            background: rgba(0,0,0,0.95); z-index:1000; justify-content: center; align-items: center;
+        }
+
+        .form-card {
+            background: #0a0a0a; width: 85%; padding: 25px; border-radius: 24px;
+            border: 1px solid var(--neon-green);
+        }
+
+        textarea {
+            width: 100%; padding: 12px; margin: 10px 0; border-radius: 10px;
+            background: #1a1a1a; border: 1px solid #333; color: white; box-sizing: border-box;
+            font-family: inherit;
+        }
+    </style>
+</head>
+<body>
+
+<header>FARMZ PLUG</header>
+
+<div class="container">
+    <!-- Article 1 -->
+    <div class="product-card" data-price-unit="10">
+        <video autoplay loop muted playsinline>
+            <source src="VOTRE_VIDEO_1.mp4" type="video/mp4">
+        </video>
+        <div class="product-info">
+            <div class="product-title">Cali Gold Edition</div>
+            <span class="price-tag">Total: <span class="total-price">50</span>€</span>
+            
+            <div class="qty-box">
+                <label>Sélectionner Quantité (Grammes)</label>
+                <select class="qty-select" onchange="calculatePrice(this)">
+                    <option value="5">5g</option>
+                    <option value="10">10g</option>
+                    <option value="15">15g</option>
+                    <option value="25">25g</option>
+                    <option value="30">30g</option>
+                    <option value="50">50g</option>
+                    <option value="100">100g</option>
+                </select>
+            </div>
+
+            <button class="order-btn" onclick="openOrderForm(this)">🛒 Commander</button>
+        </div>
+    </div>
+
+    <!-- Article 2 -->
+    <div class="product-card" data-price-unit="12">
+        <video autoplay loop muted playsinline>
+            <source src="VOTRE_VIDEO_2.mp4" type="video/mp4">
+        </video>
+        <div class="product-info">
+            <div class="product-title">Moonrock Premium</div>
+            <span class="price-tag">Total: <span class="total-price">60</span>€</span>
+            
+            <div class="qty-box">
+                <label>Sélectionner Quantité (Grammes)</label>
+                <select class="qty-select" onchange="calculatePrice(this)">
+                    <option value="5">5g</option>
+                    <option value="10">10g</option>
+                    <option value="15">15g</option>
+                    <option value="25">25g</option>
+                    <option value="30">30g</option>
+                    <option value="50">50g</option>
+                    <option value="100">100g</option>
+                </select>
+            </div>
+
+            <button class="order-btn" onclick="openOrderForm(this)">🛒 Commander</button>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Formulaire -->
+<div id="order-form-overlay">
+    <div class="form-card">
+        <h2 id="order-summary" style="color:var(--neon-green); margin-top:0; font-size: 1.2rem;">RÉSUMÉ COMMANDE</h2>
+        <p id="details-text" style="font-size: 0.9rem; line-height: 1.5;"></p>
+        
+        <label>Mode de paiement</label>
+        <select id="payment-method">
+            <option value="PCS">Ticket PCS (Anonyme)</option>
+            <option value="Espèces">Espèces (Remise main propre)</option>
+        </select>
+
+        <label>Adresse de livraison</label>
+        <textarea id="address" rows="3" placeholder="Ville, Rue, Détails..."></textarea>
+        
+        <button class="order-btn" onclick="confirmOrder()">✅ Confirmer</button>
+        <button onclick="document.getElementById('order-form-overlay').style.display='none'" style="background:none; border:none; color:grey; width:100%; margin-top:15px; cursor:pointer;">Retour au shop</button>
+    </div>
+</div>
+
+<script>
+    let tg = window.Telegram.WebApp;
+    tg.expand();
+
+    let currentOrder = {};
+
+    function calculatePrice(selectElement) {
+        const card = selectElement.closest('.product-card');
+        const unitPrice = parseFloat(card.getAttribute('data-price-unit'));
+        const qty = parseInt(selectElement.value);
+        const totalPrice = (unitPrice * qty).toFixed(2);
+        
+        card.querySelector('.total-price').innerText = totalPrice;
+    }
+
+    function openOrderForm(btn) {
+        const card = btn.closest('.product-card');
+        const name = card.querySelector('.product-title').innerText;
+        const qty = card.querySelector('.qty-select').value;
+        const price = card.querySelector('.total-price').innerText;
+
+        currentOrder = { name, qty, price };
+
+        document.getElementById('details-text').innerHTML = 
+            `Produit: <b>${name}</b><br>Quantité: <b>${qty}g</b><br>Total: <b>${price}€</b>`;
+        document.getElementById('order-form-overlay').style.display = 'flex';
+    }
+
+    function confirmOrder() {
+        const pay = document.getElementById('payment-method').value;
+        const addr = document.getElementById('address').value;
+
+        if(!addr) return alert("Précise une adresse pour la livraison.");
+
+        const payload = {
+            shop: "Farmz Plug",
+            item: currentOrder.name,
+            grams: currentOrder.qty + "g",
+            total: currentOrder.price + "€",
+            payment: pay,
+            address: addr,
+            username: tg.initDataUnsafe.user ? "@" + tg.initDataUnsafe.user.username : "Inconnu"
+        };
+
+        tg.sendData(JSON.stringify(payload));
+        tg.close();
+    }
+</script>
+</body>
+</html>
